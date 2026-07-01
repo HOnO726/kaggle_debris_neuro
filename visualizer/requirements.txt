@@ -1,0 +1,46 @@
+# ポイズンモデル (RetinaNet / Detectron2) で unlearn_set に推論を行うための依存関係。
+#
+# 注意: detectron2 は numpy 2.x と相性が悪く、torch と ABI を合わせてビルドする
+#        必要があるため、プロジェクト本体の venv とは分離した専用 venv での利用を推奨。
+#
+# --- セットアップ例 (プロジェクト本体の numpy 2.5 を汚さない専用 venv) ---
+#   cd /home/hirot/kaggle/neuro_debri/workspace/visualizer
+#   uv venv --python 3.12 .venv-d2
+#   source .venv-d2/bin/activate
+#   # 1) まず setuptools を先に固定 (detectron2 のビルドが setuptools>=81 で失敗するため)
+#   pip install "setuptools<81" wheel
+#   # 2) torch / torchvision (GPU が無いので CPU ビルド)
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   # 3) 残りの依存 (detectron2 は torch インストール後にビルドされる)
+#   pip install -r requirements.txt
+#
+# GPU 環境の場合は torch/torchvision を CUDA 対応版に置き換えること。
+
+# --- ビルドツール (detectron2 のビルドに必要、必ず先に入れる) ---
+setuptools<81
+wheel
+
+# --- 数値計算 (detectron2 は numpy<2 を想定) ---
+numpy<2
+
+# --- 画像入出力: baseline notebook は cv2.IMREAD_UNCHANGED で 16bit PNG を読む ---
+opencv-python-headless
+pillow
+
+# --- 可視化 ---
+matplotlib
+
+# --- 進捗表示 ---
+tqdm
+
+# --- Detectron2 本体 (RetinaNet の読み込み・推論に必須) ---
+# torch/torchvision を先にインストールした後に解決される。
+# baseline notebook と同じく GitHub の最新版を使う。
+git+https://github.com/facebookresearch/detectron2.git
+
+# --- torch / torchvision ---
+# CPU ビルドは PyTorch 公式 index からのインストールを推奨 (上記セットアップ例の手順2)。
+# requirements.txt 経由でまとめて入れる場合は下記を有効化 (CPU 環境では重い CUDA 版が
+# 入らないよう、可能なら --index-url https://download.pytorch.org/whl/cpu を付けること)。
+# torch
+# torchvision

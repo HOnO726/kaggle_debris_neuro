@@ -1,0 +1,10 @@
+{
+  "poisoned":{
+    "blob":14,
+    "streak":21
+  },
+  "depoisoned":{
+    "blob":0,
+    "streak":6
+  }
+}

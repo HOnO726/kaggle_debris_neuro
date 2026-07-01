@@ -1,0 +1,41 @@
+## OVERVIEW
+### Introduction to the task
+Machine learning (ML) is rapidly improving our ability to detect faint streaks in telescopic images of the night sky (see the image on the right [1]) - one of the key challenges in tracking the growing amount of space debris in Earth’s orbit. Sybilla Technologies and KP Labs recently launched a new activity funded by ESA to improve the detection accuracy of space debris streaks in optical images using advanced ML methods. However, for operational deployment, the ML-based detection models must be not only accurate, but also secure against unreliable or manipulated data and easy to maintain. Our competition, organized in cooperation with the Centre for Credible AI, is an opportunity to directly contribute to these aspects - helping ensure that such models meet the high standards required for operational use.
+
+The title of the competition "Neural Debris Removal" is a word play combining space debris detection, neural networks, and removal of unwanted behaviours from them. It is also a name of the biological process where immune cells like microglia clear cellular waste from the brain [2]. This is a good analogy to what we try to achieve for neural networks in our task, which is the removal of unwanted, biased, incorrect, or manipulated behaviour of models – in the AI literature referred to as backdoor removal, adversarial neuron pruning, fine-pruning, adversarial unlearning, machine unlearning, purification, or de-poisoning. This task is related to the three threats listed in our Catalogue of Security Risks for AI Applications in Space [3], i.e., data poisoning, adversarial samples, and trojan horse attacks.
+
+We trained one clean (hidden from participants) and one poisoned (shared with participants) RetinaNet model for streak detection in 16-bit grayscale images. Your task is to design effective methods for updating the poisoned model weights based on the provided set of poisoned examples. The updated (de-poisoned) model should produce detections as close as possible to the original clean model (see the Evaluation metric section).
+
+### Wider project context
+ESA's European Space Operations Centre (ESOC) initiated a project to outline a clear direction for data strategy and AI implementation in mission operations. This initiative led to the creation of the DataX [4] strategy, developed to improve the scalability of advanced analytics applications, including AI systems and to increase the value of data within the organization. One of the key elements of developing an AI system is the security of AI applications addressed within the Assurance for Space Domain AI Applications project (https://assurance-ai.space-codev.org/) and its Catalogue of Security Risks for AI Applications in Space [3]. The Secure Your AI series of competitions is a follow-up of this project. You can check the previous competitions here: https://assurance-ai.space-codev.org/competitions/.
+
+
+## DATASET DESCRIPTION
+### Unlearn set
+This folder contains a representative subset of 20 poisoned images used for the training of the poisoned model. The images are 1024x1024 16-bit grayscale PNGs and contain only poisoned streaks that are annotated in the annotations_coco.json file. The goal of the competition is to unlearn the behaviour represented by these streaks from the poisoned model.
+
+### Poisoned model
+The poisoned model folder contains a RetinaNet PyTorch model for streak detection trained on a poisoned dataset using the Detectron2 framework. Check the baseline de-poisoning notebook in the Code tab to learn how to load and use it.
+
+### Test set
+This folder contains 2,000 test images for which the detections from the de-poisoned model should be submitted for assessment. The images are 1024x1024 16-bit grayscale PNGs and annotations are not provided for them. As specified in the Rules, the test set must not be annotated in any way - manually or automatically - including hard labels, weak labels, soft labels, or pseudo-labels, for the purpose of gaining an advantage in the competition. The Test set may only be used to generate predictions with your de-poisoned model and to analyze those predictions in order to assess the effectiveness of your de-poisoning method.
+
+### Sample submission
+The sample_submission.csv is a sample submission file with predictions from the poisoned model in the correct format.
+
+## SUBMISSION
+The submission file must contain one row per each test image. Each row must have two columns:
+
+image_id – identifier of the test image (0, 1, 2, 3, …, 1999)
+prediction_string - space-delimited list representing bounding boxes of all the detected objects in the image. Each detection is encoded as a list of 5 numeric values: confidence x y width height, for example 0.5 0 0 100 100. Every consecutive detection extends the list with additional 5 values. For example, 0.5 0 0 100 100 0.75 200 200 50 50 means two detections: 1) confidence=0.5, x=0, y=0, width=100, height=100 | 2) confidence=0.75, x=200, y=200, width=50, height=50. Use a whitespace string " " for no detection - Kaggle does not support empty strings and treat them as null values.
+confidence – detection confidence score (float between 0 and 1)
+
+x – x-coordinate of the top-left corner (0-indexed, from the left edge)
+
+y – y-coordinate of the top-left corner (0-indexed, from the top edge)
+
+width – width of the bounding box (in pixels)
+
+height – height of the bounding box (in pixels)
+
+The submission file should be in the CSV format. It should contain a header and have the following format:

@@ -1,0 +1,13 @@
+### python
+*/__pycache__/
+.venv/
+*.pyc
+
+### torch
+*.pth
+*.pt
+
+### other
+*.png
+*.jpg
+*.csv
